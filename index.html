@@ -50,7 +50,10 @@ body {
   direction: rtl;
   text-align: right;
   min-height: 100vh;
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27260%27 height=%27260%27 viewBox=%270 0 260 260%27%3E %3Cg fill=%27none%27 stroke=%27%230e3a2c%27 stroke-opacity=%270.075%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E %3Cpath d=%27M40 246 C44 204 49 172 54 142%27/%3E %3Cpath d=%27M54 142 c-9 -2 -13 -9 -13 -15 c9 1 13 7 13 15z%27/%3E %3Cpath d=%27M53 156 c9 -2 13 -9 13 -15 c-9 1 -13 7 -13 15z%27/%3E %3Cpath d=%27M51 170 c-9 -2 -13 -9 -13 -15 c9 1 13 7 13 15z%27/%3E %3Cpath d=%27M50 184 c9 -2 13 -9 13 -15 c-9 1 -13 7 -13 15z%27/%3E %3Cpath d=%27M48 198 c-9 -2 -13 -9 -13 -15 c9 1 13 7 13 15z%27/%3E %3Cpath d=%27M172 214 c-19 -6 -31 -21 -33 -42 c21 4 33 19 33 42z%27/%3E %3Cpath d=%27M196 96 c19 -6 31 -21 33 -42 c-21 4 -33 19 -33 42z%27/%3E %3Cpath d=%27M150 60 c-14 -10 -18 -26 -12 -44 c13 10 17 26 12 44z%27/%3E %3Cpath d=%27M96 232 c14 -10 18 -26 12 -44 c-13 10 -17 26 -12 44z%27/%3E %3C/g%3E %3Ctext x=%27130%27 y=%27130%27 transform=%27rotate(-24 130 130)%27 text-anchor=%27middle%27  font-family=%27Segoe UI, Tahoma, Arial, sans-serif%27 font-size=%2727%27 font-weight=%27700%27  fill=%27%230e3a2c%27 fill-opacity=%270.05%27 letter-spacing=%271%27%3E%D8%AF%D9%81%D8%B9%D8%A9 58%3C/text%3E %3C/svg%3E");
+  background-repeat: repeat;
+  background-attachment: fixed;
 }
 
 .wrap { max-width: 760px; margin: 0 auto; padding: 18px 14px 44px; }
@@ -505,6 +508,13 @@ footer.site ul { padding-inline-start: 18px; margin: 8px 0; }
 .tab.on { background: var(--brand); color: #fdfbf4; }
 .tab.off { background: #fff; color: var(--muted); border-color: var(--line); border-style: dashed; cursor: default; opacity: .75; }
 .pane { margin-top: 12px; }
+
+
+/* الطباعة: بدون نمط خلفية */
+@media print {
+  body { background: #fff !important; background-image: none !important; }
+  header.site, .card, .grades { box-shadow: none !important; }
+}
 
   </style>
 </head>
