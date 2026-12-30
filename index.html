@@ -1291,6 +1291,29 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
       if (v.tk && v.tk.length) return true;
       return false;
     }
+    function recDiv(g) {
+      var d = (g && (g.y1 && g.y1.div)) || (g && g.y3 && g.y3.div) || (g && g.y2 && g.y2.div) || '';
+      if (!d) return null;
+      if (d.indexOf('نظم') === 0) return 'نظم';
+      if (d.indexOf('تربو') === 0) return 'تربوي';
+      if (d.indexOf('تسويق') === 0) return 'تسويق';
+      if (d.indexOf('اقتصاد') === 0) return 'اقتصاد';
+      if (d.indexOf('ادار') === 0 || d.indexOf('إدار') === 0 || d.indexOf('عام') === 0) return 'إدارة';
+      return null;
+    }
+    function yearCap(div, year) {
+      if (!div) return null;
+      if (div === 'نظم') return 4200;
+      if (year === 'y3') return 4200;
+      return 4000;
+    }
+    function pctOf(v, div, year) {
+      if (!v || v.t == null) return null;
+      if (v.pc != null) return { pct: v.pc, calc: false };
+      var cap = yearCap(div, year);
+      if (!cap) return null;
+      return { pct: Math.round(v.t * 10000 / cap) / 100, calc: true };
+    }
     function yearGrade(v) {
       if (!v || v.pc == null || !(Number(v.pc) > 0) || !hasGrades(v)) return null;
       return gradeText(v.pc);
@@ -1298,8 +1321,9 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
     function sum1(v) {
       if (!v) return 'مفيش بيانات';
       if (v.t != null) {
-        var o = String(v.t) + (v.pc != null ? ' · ' + v.pc + '%' : '');
-        var g1 = yearGrade(v);
+        var p1 = pctOf(v, recDiv(g), 'y1');
+        var o = String(v.t) + (p1 ? ' · ' + p1.pct + '%' + (p1.calc ? '*' : '') : ' · النسبة مش منشورة');
+        var g1 = p1 && !p1.calc ? yearGrade(v) : null;
         if (g1) o += ' · ' + g1;
         else if (v.g2) o += ' · ' + v.g2;
         else if (v.g) o += ' · ' + v.g;
@@ -1315,8 +1339,9 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
     function sumOf(v) {
       if (!v) return 'مفيش بيانات';
       if (v.t != null) {
-        var out = String(v.t) + (v.pc != null ? ' · ' + v.pc + '%' : '');
-        var gs = yearGrade(v);
+        var ps = pctOf(v, recDiv(g), arguments.length > 1 ? arguments[1] : 'y2');
+        var out = String(v.t) + (ps ? ' · ' + ps.pct + '%' + (ps.calc ? '*' : '') : ' · النسبة مش منشورة');
+        var gs = ps && !ps.calc ? yearGrade(v) : null;
         if (gs) out += ' · ' + gs;
         else if (v.g) out += ' · ' + v.g;
         else if (v.st) out += ' · ' + v.st;
@@ -1328,8 +1353,8 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
       if (v.g) return v.g;
       return (v.s && v.s.length) || (v.tk && v.tk.length) ? 'المجموع مش منشور' : 'مفيش بيانات';
     }
-    strip.appendChild(chip('سنة تانية', sumOf(g.y2)));
-    strip.appendChild(chip('سنة تالتة', sumOf(g.y3)));
+    strip.appendChild(chip('سنة تانية', sumOf(g.y2, 'y2')));
+    strip.appendChild(chip('سنة تالتة', sumOf(g.y3, 'y3')));
     card.appendChild(strip);
     card.appendChild(el('p', 'grade-note', 'التقدير محسوب من النسبة: ممتاز (م) من 85% · جيد جدا (جـ) من 75% · جيد (ج) من 65% · مقبول (ل) من 50% · راسب (ض) أقل من 50%.'));
     var anyGc = false;
@@ -1395,7 +1420,8 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
         }
         var y1tail = [];
         if (g.y1.t != null) y1tail.push(['المجموع', String(g.y1.t) + (g.y1.tot ? ' من ' + g.y1.tot : (totalCap(g.y1) ? ' من ' + totalCap(g.y1) : ''))]);
-        if (g.y1.pc != null) y1tail.push(['النسبة', g.y1.pc + '%']);
+        var p1t = pctOf(g.y1, recDiv(g), 'y1');
+        if (p1t) y1tail.push(['النسبة', p1t.pct + '%' + (p1t.calc ? '*' : '')]);
         var y1gt = yearGrade(g.y1);
         if (y1gt) y1tail.push(['التقدير', y1gt]);
         if (g.y1.g2) {
@@ -1403,6 +1429,7 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
           else y1tail.push(['الكشف الرسمي', String(g.y1.g2)]);
         } else if (!y1gt && g.y1.gc) y1tail.push(['التقدير', String(g.y1.gc) + ' *']);
         blockSections(pane, 'سنة أولى', y1secs, y1tail);
+        if (p1t && p1t.calc) pane.appendChild(el('p', 'grade-note', '* النسبة محسوبة من المجموع ÷ سقف السنة — الكشف مش منشور فيه نسبة، والمنشور بياخد الأولوية.'));
         if (y1NoT2) {
           pane.appendChild(el('p', 'grade-note', 'درجات الترم التاني مش منشورة — محتاجة الكشف الأصلي.'));
         }
@@ -1414,7 +1441,8 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
         var s2 = g.y2.s || [];
         var y2tail = [];
         y2tail.push(['المجموع', g.y2.t != null ? totalLabel(g.y2) : 'مش منشور']);
-        if (g.y2.pc != null) y2tail.push(['النسبة', g.y2.pc + '%']);
+        var p2t = pctOf(g.y2, recDiv(g), 'y2');
+        if (p2t) y2tail.push(['النسبة', p2t.pct + '%' + (p2t.calc ? '*' : '')]);
         var y2gt = yearGrade(g.y2);
         if (y2gt) y2tail.push(['التقدير', y2gt]);
         if (g.y2.g) {
@@ -1430,11 +1458,13 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
           y2secs.push(['مواد التخلف', g.y2.tk.map(function (t) { return [t.n, t.g || '—']; })]);
         }
         blockSections(pane, 'سنة تانية', y2secs, y2tail);
+        if (p2t && p2t.calc) pane.appendChild(el('p', 'grade-note', '* النسبة محسوبة من المجموع ÷ سقف السنة — الكشف مش منشور فيه نسبة، والمنشور بياخد الأولوية.'));
       } else {
         var s3 = g.y3.s || [];
         var y3tail = [];
         if (g.y3.t != null) y3tail.push(['المجموع', totalLabel(g.y3)]);
-        if (g.y3.pc != null) y3tail.push(['النسبة', g.y3.pc + '%']);
+        var p3t = pctOf(g.y3, recDiv(g), 'y3');
+        if (p3t) y3tail.push(['النسبة', p3t.pct + '%' + (p3t.calc ? '*' : '')]);
         var y3gt = yearGrade(g.y3);
         if (y3gt) y3tail.push(['التقدير', y3gt]);
         if (g.y3.g) {
@@ -1460,6 +1490,7 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
           pane.appendChild(el('p', 'grade-note', 'أسماء المواد مش منشورة في كشف السنة التالتة — الدرجات معروضة بترتيب الكشف.'));
         }
         blockSections(pane, 'سنة تالتة', secs3, y3tail);
+        if (p3t && p3t.calc) pane.appendChild(el('p', 'grade-note', '* النسبة محسوبة من المجموع ÷ سقف السنة — الكشف مش منشور فيه نسبة، والمنشور بياخد الأولوية.'));
       }
       return pane;
     }
