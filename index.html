@@ -973,15 +973,21 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
     var all = window.HIAC_GRADES || {};
     var k = String(seat);
     var best = null, bestScore = -1;
-    /* src الصريح = رقم الجلوس له الأولوية على مفتاح قديم بنفس الرقم من غير src */
+    /* src الصريح = رقم الجلوس اللي السنة دي اتقريت منه، وليه الأولوية على مفتاح قديم بنفس الرقم.
+       بنبص على السنين كلها (تالتة/تانية/أولى) مش تالتة بس. */
     for (var kk in all) {
-      var y = all[kk] && all[kk].y3;
-      if (!y) continue;
-      var score = 0;
-      if (y.src != null && String(y.src) === k) score = 2;
-      else if (kk === k && y.src == null) score = 1;
+      var rec = all[kk];
+      if (!rec) continue;
+      var yrs = [rec.y3, rec.y2, rec.y1], srcHit = false, hasSub = false;
+      for (var i = 0; i < yrs.length; i++) {
+        var y = yrs[i];
+        if (!y || typeof y !== 'object') continue;
+        if (y.src != null && String(y.src) === k) srcHit = true;
+        if ((y.s && y.s.length) || (y.secs && y.secs.length)) hasSub = true;
+      }
+      var score = srcHit ? 3 : (kk === k ? 1 : 0);
       if (!score) continue;
-      if (y.s && y.s.length) score += 1;
+      if (hasSub) score += 1;
       if (score > bestScore) { bestScore = score; best = kk; }
     }
     return best;
