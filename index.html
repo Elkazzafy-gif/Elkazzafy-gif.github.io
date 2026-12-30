@@ -1343,8 +1343,15 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
       }
       if (k === 'y1') {
         var y1secs;
+        var y1NoT2 = false;
         if (g.y1.secs) {
-          y1secs = g.y1.secs;
+          y1secs = g.y1.secs.map(function (sec, i) {
+            var rows = sec[1] || [];
+            var graded = rows.filter(function (r) { return r[1]; });
+            if (i > 0 && rows.length && !graded.length) { y1NoT2 = true; return [sec[0], []]; }
+            return sec;
+          });
+          if (!y1secs.slice(1).some(function (sec) { return (sec[1] || []).some(function (r) { return r[1]; }); })) y1NoT2 = true;
         } else {
           var y1rows = (g.y1.g || []).map(function (gr, i) { return [Y1[i] || ('مادة ' + (i + 1)), gr]; });
           y1secs = [['الترم الأول', y1rows], ['الترم التاني', g.y1.s || []]];
@@ -1355,6 +1362,9 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
         if (g.y1.g2) y1tail.push([isStatus(g.y1.g2) ? 'الحالة' : 'التقدير', String(g.y1.g2)]);
         else if (g.y1.gc) y1tail.push(['التقدير', String(g.y1.gc) + ' *']);
         blockSections(pane, 'سنة أولى', y1secs, y1tail);
+        if (y1NoT2) {
+          pane.appendChild(el('p', 'grade-note', 'درجات الترم التاني مش منشورة — محتاجة الكشف الأصلي.'));
+        }
         var t2has = !!(g.y1.secs && g.y1.secs[1] && (g.y1.secs[1][1] || []).some(function (r) { return r[1]; }));
         if (g.y1.t2names && !t2has) {
           pane.appendChild(el('p', 'grade-note', 'درجات الترم التاني مش منشورة — دي أسماء المواد زي ما هي مطبوعة في الكشف الرسمي، والدرجات محتاجة الكشف الأصلي.'));
