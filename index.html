@@ -1267,7 +1267,19 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
       c.appendChild(el('div', 'gchip-v', v));
       return c;
     }
-    strip.appendChild(chip('سنة أولى', g.y1 && g.y1.t != null ? g.y1.t + ' · ' + g.y1.pc + '% · ' + g.y1.g2 : (g.y1 && g.y1.g2 ? g.y1.g2 : (g.y1 && g.y1.g ? 'الترم التاني مش متاح' : ((g.y1 && ((g.y1.secs && g.y1.secs.length) || (g.y1.s && g.y1.s.length))) ? 'الدرجات متاحة' : 'مفيش بيانات')))));
+    function sum1(v) {
+      if (!v) return 'مفيش بيانات';
+      if (v.t != null) {
+        var o = String(v.t) + (v.pc != null ? ' · ' + v.pc + '%' : '');
+        if (v.g2) o += ' · ' + v.g2;
+        else if (v.g) o += ' · ' + v.g;
+        return o;
+      }
+      if (v.g2) return v.g2;
+      if (v.g) return v.g;
+      return ((v.secs && v.secs.length) || (v.s && v.s.length)) ? 'المجموع مش منشور' : 'مفيش بيانات';
+    }
+    strip.appendChild(chip('سنة أولى', sum1(g.y1)));
     function sumOf(v) {
       if (!v) return 'مفيش بيانات';
       if (v.t != null) {
