@@ -973,18 +973,25 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
     var all = window.HIAC_GRADES || {};
     var k = String(seat);
     var best = null, bestScore = -1;
-    function consider(kk) {
+    /* الأولوية لسجل src بتاعه = رقم الجلوس؛ وبينهم اللي عنده مواد سنة تالتة.
+       المفتاح المطابق بالحرف بيبقى احتياطي لو مفيش سجل src بتاعه الرقم ده. */
+    function consider(kk, bySrc) {
       var y = (all[kk] && all[kk].y3) || {};
-      var score = (y.s && y.s.length ? 2 : 0) + (kk === k ? 1 : 0);
+      var score = (bySrc ? 2 : 0) + (y.s && y.s.length ? 1 : 0);
       if (score > bestScore) { bestScore = score; best = kk; }
     }
-    if (all[k]) consider(k);
     for (var kk in all) {
       var y2 = all[kk] && all[kk].y3;
-      if (y2 && y2.src != null && String(y2.src) === k) consider(kk);
+      if (y2 && y2.src != null && String(y2.src) === k) consider(kk, true);
+    }
+    if (all[k]) {
+      var ey = all[k].y3 || {};
+      if (ey.src == null || String(ey.src) === k) consider(k, true);
+      else if (!best) consider(k, false);
     }
     return best;
   }
+
 
 
   function seatRange() {
