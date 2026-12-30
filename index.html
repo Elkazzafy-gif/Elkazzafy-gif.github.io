@@ -1285,7 +1285,7 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
       } else if (k === 'y2') {
         var s2 = g.y2.s || [];
         var y2tail = [];
-        if (g.y2.t != null) y2tail.push(['المجموع', totalLabel(g.y2)]);
+        y2tail.push(['المجموع', g.y2.t != null ? totalLabel(g.y2) : 'مش منشور']);
         if (g.y2.pc != null) y2tail.push(['النسبة', g.y2.pc + '%']);
         if (g.y2.g) y2tail.push([isStatus(g.y2.g) ? 'الحالة' : 'التقدير', String(g.y2.g)]);
         if (g.y2.st) y2tail.push(['الحالة', String(g.y2.st)]);
