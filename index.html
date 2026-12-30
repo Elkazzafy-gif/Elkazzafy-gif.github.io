@@ -1304,8 +1304,17 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
         if (g.y3.pc != null) y3tail.push(['النسبة', g.y3.pc + '%']);
         if (g.y3.g) y3tail.push([isStatus(g.y3.g) ? 'الحالة' : 'التقدير', String(g.y3.g)]);
         var s3rows = (g.y3.anon ? s3.map(function (r, i) { return [r[0] || ('مادة ' + (i + 1)), r[1]]; }) : s3);
+        var allDash = s3rows.length && s3rows.every(function (r) { return !r[1] || r[1] === '—'; });
         var sp3 = g.y3.spl || [7, 7];
         var n1 = sp3[0], n2 = sp3[1];
+        if (allDash) {
+          var note0 = el('div', 'blk');
+          note0.appendChild(el('div', 'grade-sub', 'سنة تالتة'));
+          note0.appendChild(el('p', 'grade-note', 'لا توجد درجات — الكشف الرسمي فاضي للطالب ده.'));
+          pane.appendChild(note0);
+          if (y3tail.length) blockSections(pane, '', [], y3tail);
+          return pane;
+        }
         var secs3 = [['الترم الأول', s3rows.slice(0, n1)], ['الترم التاني', s3rows.slice(n1, n1 + n2)]];
         var extra3 = s3rows.slice(n1 + n2);
         if (extra3.length) secs3.push(['مواد خارج المجموع', extra3]);
