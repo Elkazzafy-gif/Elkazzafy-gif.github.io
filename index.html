@@ -1364,6 +1364,10 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
     function isStatus(v) {
       return ['معادة', 'معادتين', 'راسب', 'غائب', 'مفصول', 'عذر'].indexOf(String(v)) >= 0;
     }
+    function gv(x) {
+      if (x == null) return x;
+      return String(x).replace(/\//g, '').trim();
+    }
     function blockSections(parent, title, sections, tail) {
       var blk = el('div', 'grade-block');
       blk.appendChild(el('div', 'grade-head', title));
@@ -1373,14 +1377,14 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
         sec[1].forEach(function (r) {
           var line = el('div', 'grade-line');
           line.appendChild(el('span', 'grade-k', r[0]));
-          line.appendChild(el('span', 'grade-v', r[1] == null ? 'مش منشور' : r[1]));
+          line.appendChild(el('span', 'grade-v', r[1] == null ? 'مش منشور' : gv(r[1])));
           blk.appendChild(line);
         });
       });
       (tail || []).forEach(function (r) {
         var line = el('div', 'grade-line grade-total');
         line.appendChild(el('span', 'grade-k', r[0]));
-        line.appendChild(el('span', 'grade-v', r[1] == null ? 'مش منشور' : r[1]));
+        line.appendChild(el('span', 'grade-v', r[1] == null ? 'مش منشور' : gv(r[1])));
         blk.appendChild(line);
       });
       parent.appendChild(blk);
