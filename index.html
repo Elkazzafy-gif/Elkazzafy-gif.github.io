@@ -1271,7 +1271,7 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
       { min: 85, name: 'ممتاز', abbr: 'م' },
       { min: 75, name: 'جيد جدا', abbr: 'جـ' },
       { min: 65, name: 'جيد', abbr: 'ج' },
-      { min: 55, name: 'مقبول', abbr: 'ل' },
+      { min: 50, name: 'مقبول', abbr: 'ل' },
       { min: -1, name: 'راسب', abbr: 'ض' }
     ];
     function gradeBand(pc) {
@@ -1331,7 +1331,7 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
     strip.appendChild(chip('سنة تانية', sumOf(g.y2)));
     strip.appendChild(chip('سنة تالتة', sumOf(g.y3)));
     card.appendChild(strip);
-    card.appendChild(el('p', 'grade-note', 'التقدير محسوب من النسبة: ممتاز (م) من 85% · جيد جدا (جـ) من 75% · جيد (ج) من 65% · مقبول (ل) من 55% · راسب (ض) أقل من 55%.'));
+    card.appendChild(el('p', 'grade-note', 'التقدير محسوب من النسبة: ممتاز (م) من 85% · جيد جدا (جـ) من 75% · جيد (ج) من 65% · مقبول (ل) من 50% · راسب (ض) أقل من 50%.'));
     var anyGc = false;
     ['y1', 'y2', 'y3'].forEach(function (yy) { if (g[yy] && g[yy].gc) anyGc = true; });
     if (anyGc) card.appendChild(el('p', 'grade-note', '* التقدير المحسوب من النسبة — الكشف الرسمي مش منشور فيه تقدير للسنة دي. التقدير المنشور في الكشف دايمًا بياخد الأولوية.'));
