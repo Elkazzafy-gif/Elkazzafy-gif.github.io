@@ -1384,13 +1384,10 @@ window.HIAC_GRADES = {"5002":{"y2":{"s":[["نبات فسيولوجي وتقسي�
         var secs3 = [['الترم الأول', s3rows.slice(0, n1)], ['الترم التاني', s3rows.slice(n1, n1 + n2)]];
         var extra3 = s3rows.slice(n1 + n2);
         if (extra3.length) secs3.push(['مواد خارج المجموع', extra3]);
-        blockSections(pane, 'سنة تالتة', secs3, y3tail);
         if (g.y3.anon) {
-          var note3 = g.y3.part
-            ? 'المواد المرقمة لسه محتاجة تأكيد اسمها — الدرجات والترتيب زي ما هما في الكشف.'
-            : 'أسماء مواد سنة تالتة مش منشورة دلوقتي — الأعمدة مرقمة بترتيب الكشف، والدرجات زي ما هي بالحرف.';
-          pane.appendChild(el('p', 'grade-note', note3));
+          pane.appendChild(el('p', 'grade-note', 'أسماء المواد مش منشورة في كشف السنة التالتة — الدرجات معروضة بترتيب الكشف.'));
         }
+        blockSections(pane, 'سنة تالتة', secs3, y3tail);
       }
       return pane;
     }
