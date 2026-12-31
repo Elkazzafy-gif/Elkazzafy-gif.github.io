@@ -1498,7 +1498,7 @@ window.HIAC_GRADES = {"5002": {"y2": {"s": [["نبات فسيولوجي وتقس
       var v = g[k];
       if (!v) return false;
       if (k === 'y1') return !!((v.secs && v.secs.length) || (v.g && v.g.length) || (v.s && v.s.length) || v.t != null || v.g2);
-      return !!((v.s && v.s.length) || v.t != null || v.g || (v.tk && v.tk.length));
+      return !!((v.s && v.s.length) || v.t != null || v.g || (v.tk && v.tk.length) || v.nd);
     }
 
     function makePane(k) {
