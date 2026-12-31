@@ -1585,7 +1585,9 @@ window.HIAC_GRADES = {"5002": {"y2": {"s": [["نبات فسيولوجي وتقس
           ndb.appendChild(el('p', 'grade-note', String(g.y3.nd)));
           pane.appendChild(ndb);
           if (g.y3.tk && g.y3.tk.length) blockSections(pane, '', [['مواد التخلف', g.y3.tk.map(function (t) { return [t.n, t.g || '—']; })]], []);
-          if (y3tail.length) blockSections(pane, '', [], y3tail);
+          var ndtail = [];
+          if (g.y3.g) ndtail.push([isStatus(g.y3.g) ? 'الحالة' : 'التقدير', String(g.y3.g)]);
+          if (ndtail.length) blockSections(pane, '', [], ndtail);
           return pane;
         }
         var allDash = s3rows.length && s3rows.every(function (r) { return !r[1] || r[1] === '—'; });
@@ -1615,7 +1617,7 @@ window.HIAC_GRADES = {"5002": {"y2": {"s": [["نبات فسيولوجي وتقس
     var panes = {}, btns = {};
     var tabsRow = el('div', 'tabs');
     var firstKey = null;
-    order.forEach(function (o) { if (!firstKey && hasYear(o[0])) firstKey = o[0]; });
+    ['y3', 'y2', 'y1', 'y4'].forEach(function (k) { if (!firstKey && hasYear(k)) firstKey = k; });
 
     order.forEach(function (o) {
       var k = o[0];
