@@ -584,6 +584,28 @@ footer.site { font-size: 15px; }
   footer.site { font-size: 15.5px; }
 }
 
+
+/* ---------------- مراجعة تانية للواجهة ---------------- */
+.gchip { font-size: 14px; font-weight: 700; color: var(--brand); border-color: var(--brand-2); }
+.gchip-n { font-size: 14px; font-weight: 800; color: var(--brand); }
+.chip-soon, .chip-today, .chip-past {
+  font-size: 13.5px; font-weight: 800; color: #0b2f24;
+  background: var(--gold-soft); border: 1px solid var(--gold);
+}
+.grades-title, .grade-head, .mats-title, .mat-group-label {
+  font-size: 18px; font-weight: 800; color: var(--brand);
+}
+.mats-empty { font-size: 15px; font-weight: 700; color: var(--ink); }
+.mat-link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 10px 14px; font-size: 15.5px; font-weight: 700;
+  color: var(--brand); text-decoration: none;
+  border: 1px solid var(--line); border-radius: 4px; background: #fff;
+}
+.mat-link:active { background: var(--soft); }
+.mat-links { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 640px) { .mat-link { width: 100%; justify-content: center; } }
+
   </style>
 </head>
 <body>
@@ -603,9 +625,13 @@ footer.site { font-size: 15px; }
              placeholder="اكتب رقم الجلوس" aria-describedby="seat-hint">
       <button type="submit" id="go-btn" disabled>بيتم التحميل…</button>
     </div>
-    <p id="status" role="status"></p>
+    <p id="status" role="status" aria-live="polite"></p>
     <p id="seat-hint" class="hint">رقم الجلوس موجود في كشف أرقام الجلوس بتاع دفعتك.</p>
   </form>
+
+
+
+  <div id="app" aria-live="polite"></div>
 
   <section class="intro" id="intro">
     <h2 class="intro-title">الموقع ده إيه؟</h2>
@@ -613,8 +639,6 @@ footer.site { font-size: 15px; }
     <p>كل الدرجات اللي على الموقع منقولة من <strong>كشوف المعهد الرسمية</strong> ومطابقة لها بالحرف، من غير ترجمة ولا تعديل. ولو مفيش كشف لمادة، بنقول «مفيش بيانات» بدل ما نخمّن.</p>
     <p class="intro-by">من إعداد الطالب يوسف القذافي عبد الفتاح — دفعة ٢٠٢٧.</p>
   </section>
-
-  <div id="app"></div>
 
 
 
@@ -1802,10 +1826,7 @@ window.HIAC_GRADES = {"5002": {"y2": {"s": [["نبات فسيولوجي وتقس
     var status = document.getElementById('status');
 
     var q = (location.search.match(/[?&]seat=(\d+)/) || [])[1];
-    var saved = null;
-    try { saved = localStorage.getItem('hiac-seat'); } catch (e) { }
-    if (q) { input.value = q; saved = q; }
-    else if (saved) input.value = saved;
+    if (q) input.value = q;
 
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -1821,7 +1842,7 @@ window.HIAC_GRADES = {"5002": {"y2": {"s": [["نبات فسيولوجي وتقس
       }
       status.textContent = '';
       var seat = parseInt(raw, 10);
-      try { localStorage.setItem('hiac-seat', String(seat)); } catch (e) { }
+      try { history.pushState({ seat: seat }, '', '?seat=' + seat); } catch (e) { }
       render(seat, findSeat(seat));
       [0, 300, 800, 1500, 2400].forEach(function (d) {
         setTimeout(function () {
@@ -1846,14 +1867,20 @@ window.HIAC_GRADES = {"5002": {"y2": {"s": [["نبات فسيولوجي وتقس
       var ao = document.getElementById('admin-open');
       if (ao) ao.parentNode.style.display = 'none';
     }
-    if (saved) submit();
+    window.addEventListener('popstate', function (ev) {
+      var st = ev.state && ev.state.seat;
+      if (st) return;
+      var a = document.getElementById('app');
+      if (a) a.innerHTML = '';
+      status.textContent = '';
+      input.value = '';
+      try { history.replaceState(null, '', location.pathname); } catch (e) { }
+    });
   }
 
   function currentSeat() {
     var q = (location.search.match(/[?&]seat=(\d+)/) || [])[1];
-    var s = q;
-    if (!s) { try { s = localStorage.getItem('hiac-seat'); } catch (e) { } }
-    return s ? parseInt(s, 10) : null;
+    return q ? parseInt(q, 10) : null;
   }
 
   window.HIAC = {
